@@ -1,8 +1,11 @@
+#include "user.h"
 #include <iostream>
 #include <string>
 #include <vector>
+#include <fstream>
+#include <exception>
 using namespace std;
-#include "user.h"
+
 
 const int mapX = 5;
 const int mapY = 5;
@@ -18,11 +21,41 @@ bool checkUser(User& user);
 int main() {
 	// 0은 빈 공간, 1은 아이템, 2는 적, 3은 포션, 4는 목적지
     // 맵 배열 -> 벡터 변환
-	vector<vector<int>> map = { {0, 1, 2, 0, 4},
-					{1, 0, 0, 2, 0},
-					{0, 0, 0, 0, 0},
-					{0, 2, 3, 0, 0},
-					{3, 0, 0, 0, 2} };
+	//vector<vector<int>> map = { {0, 1, 2, 0, 4},
+	//				{1, 0, 0, 2, 0},
+	//				{0, 0, 0, 0, 0},
+	//				{0, 2, 3, 0, 0},
+	//				{3, 0, 0, 0, 2} };
+	vector<vector<int>> map(mapY, vector<int>(mapX));
+
+	// 맵 파일 읽기
+	ifstream is{"map.txt"};
+
+	if (!is) {
+		cerr << "파일 오픈에 실패하였습니다." << endl;
+		exit(1);
+	}
+
+	// 맵 초기화 및 예외 처리
+	try {
+		for (int i = 0; i < mapY; i++) {
+			for (int j = 0; j < mapX; j++) {
+				if (!(is >> map[i][j])) {
+					throw invalid_argument("맵 데이터를 읽을 수 없습니다.");
+				}
+
+				if (map[i][j] < 0 || map[i][j] > 4) {
+					throw invalid_argument("잘못된 맵 데이터입니다.");
+				}
+			}
+		}
+	} catch (exception& e) {
+		cerr << "에러: " << e.what() << endl;
+		return 1;
+	} catch (...) {
+		cerr << "에러" << endl;
+		return 1;
+	}
 
 	// 직업 선택
 	int job;
